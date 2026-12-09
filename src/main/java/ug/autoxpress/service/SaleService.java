@@ -16,7 +16,9 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 /**
  * DAY 6 - the class we unit-test with JUnit 5 and Mockito.
@@ -45,10 +47,10 @@ public class SaleService {
     /**
      * Sells the requested items.
      * Rules:
-     *  1. Every SKU must exist                        -> ProductNotFoundException
-     *  2. There must be enough stock for every item   -> InsufficientStockException (nothing is changed)
-     *  3. Only organizations may buy on deferred terms, within their credit limit
-     *                                                  -> CreditNotAllowedException
+ *  1. Every SKU must exist                        -> ProductNotFoundException
+ *  2. There must be enough stock for every item   -> InsufficientStockException (nothing is changed)
+ *  3. Individuals and organizations may use deferred terms; organization credit
+ *     remains bounded by its configured limit     -> CreditNotAllowedException
      */
     public Sale sell(Customer customer, List<OrderItem> items, Payment payment) {
         if (items == null || items.isEmpty()) {
@@ -56,14 +58,19 @@ public class SaleService {
         }
 
         // Pass 1: look up and check everything BEFORE changing any stock.
+        // Combine repeated SKUs first: separate lines must not each pass a stock
+        // check when their combined quantity is greater than the available stock.
+        Map<String, Integer> quantityBySku = items.stream()
+                .collect(Collectors.toMap(OrderItem::sku, OrderItem::quantity, Integer::sum));
         List<Product> found = items.stream()
                 .map(item -> products.findById(item.sku())
                         .orElseThrow(() -> new ProductNotFoundException(item.sku())))
                 .toList();
 
-        for (int i = 0; i < items.size(); i++) {
-            Product p = found.get(i);
-            int wanted = items.get(i).quantity();
+        for (var entry : quantityBySku.entrySet()) {
+            Product p = products.findById(entry.getKey())
+                    .orElseThrow(() -> new ProductNotFoundException(entry.getKey()));
+            int wanted = entry.getValue();
             if (p.getQuantityInStock() < wanted) {
                 throw new InsufficientStockException(p.getSku(), wanted, p.getQuantityInStock());
             }
@@ -100,8 +107,14 @@ public class SaleService {
     }
 
     private void checkCredit(Customer customer, BigDecimal newDebt) {
-        if (!(customer instanceof OrganizationCustomer org) || !org.mayBuyOnCredit()) {
-            throw new CreditNotAllowedException(customer.displayName() + " may not buy on deferred terms");
+        // The assignment allows deferred sales to both customer types. The supplied
+        // facilitator model defines a credit limit only for organizations, so apply
+        // that extra cap to organizations while leaving individual sales eligible.
+        if (!(customer instanceof OrganizationCustomer org)) {
+            return;
+        }
+        if (!org.mayBuyOnCredit()) {
+            throw new CreditNotAllowedException(org.displayName() + " has no organization credit limit");
         }
         BigDecimal existingDebt = sales.findAll().stream()
                 .filter(s -> s.getCustomer().id().equals(customer.id()))
