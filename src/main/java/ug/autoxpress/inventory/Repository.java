@@ -6,7 +6,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * DAY 3/4 - a GENERIC interface. T and ID are type parameters.
+ * Storage contract used by the Java business layer for product, sale, and clinic records.
+ * This satisfies the interface seam of the assignment, but the current app plugs in
+ * InMemoryRepository; it is not yet a SQL/JDBC-backed relational database.
+ * T and ID are generic type parameters.
  * "T extends Identifiable<ID>" is a bounded type: T must have an id() method.
  *
  * On Day 7 Spring Data's JpaRepository<T, ID> will give us the same idea for a real database.

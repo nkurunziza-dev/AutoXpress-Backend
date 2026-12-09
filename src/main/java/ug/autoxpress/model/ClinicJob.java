@@ -3,7 +3,7 @@ package ug.autoxpress.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** One entry in the tire clinic book: a vehicle brought in for a service. */
+/** One digital tire-clinic book entry: vehicle, service, tire count, date, and fee. */
 public record ClinicJob(Long id, String vehiclePlate, ClinicServiceType service,
                         int tireCount, LocalDate date) implements Identifiable<Long> {
 

@@ -9,7 +9,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** Records tire-clinic jobs using the same Repository interface as the rest of the backend. */
+/**
+ * Implements the tire-clinic book workflow: dated service records for a vehicle.
+ * One job currently carries one service type and uses the in-memory repository.
+ */
 public class ClinicService {
     private final Repository<ClinicJob, Long> jobs;
     private final Clock clock;

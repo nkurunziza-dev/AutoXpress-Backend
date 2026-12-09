@@ -5,7 +5,10 @@ import ug.autoxpress.model.Sale;
 
 import java.math.BigDecimal;
 
-/** Applies later customer payments against an outstanding sale balance. */
+/**
+ * Applies later installments to deferred sales, enforcing positive payments and the
+ * no-overpayment rule needed to keep the sales/debt book accurate. Records are in-memory.
+ */
 public class PaymentService {
     private final Repository<Sale, Long> sales;
 

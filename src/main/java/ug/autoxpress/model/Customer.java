@@ -11,7 +11,7 @@ public sealed interface Customer extends Identifiable<String>
 
     String phone();
 
-    /** Only organizations may buy on deferred (credit) terms. */
+    /** Whether an organization has a configured credit limit for deferred sales. */
     default boolean mayBuyOnCredit() {
         return false;
     }

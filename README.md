@@ -25,9 +25,24 @@ The starting sample customers and products come from the facilitator's `SampleDa
 
 ## Current phase boundary
 
-This first version uses the facilitator's `InMemoryRepository`, so records reset when the program exits. It does not yet connect to MySQL. Import batches also need their own persistent records for source country, import date, unit cost, resale price, and remaining quantity. Those will be designed with the SQL schema in the next phase, then the repository layer can be replaced by JDBC-backed repositories.
+This first version uses the facilitator's `InMemoryRepository`, so records reset when the program exits. It does not yet connect to MySQL. The brief explicitly requires unit cost and resale price to be recorded for each import batch (and says other batch details are also recorded, without listing them). This prototype has no batch records. The remaining fields should be decided during database analysis, then the repository layer can be replaced by JDBC-backed repositories.
 
-The assignment PDF is the requirement source; the facilitator code and the separate design example are learning references. This project intentionally omits the course exercise TODOs and generated `target/` files.
+## Assignment requirement coverage
+
+The brief asks for Java interfaces and a relational SQL database to digitize the tire/spare-part import book, sales book, and tire-clinic book. This runnable app is a **Java phase-one prototype**, not the complete SQL assignment.
+
+| Brief point | Current implementation | Status |
+| --- | --- | --- |
+| New and used imported tires, in varied sizes | `Tire`, `Condition`, sample catalog, and stock view | Partial: aggregate stock only, no vehicle-fit field, and no import batches |
+| Spare parts sourced from Italy, Germany, Japan, Kenya, and China | `SparePart` stores origin country; samples show Japan, China, and Kenya | Partial: no guided intake or batch history; sample countries are not exhaustive |
+| Record each batch's unit cost and resale price | `Product` stores one current sale price and total quantity | Missing: no batch-level cost/resale record; other batch details have not yet been defined |
+| Sales book for individuals and organizations, cash and deferred | `Sale`, `SaleLine`, `Customer`, and `SaleService` | Partial: in-memory only; organization debt remains credit-limit checked |
+| Tire clinic service and repair book | `ClinicJob`, `ClinicServiceType`, and clinic menu | Partial: one service per job and in-memory only |
+| Relational database and corresponding Java interfaces | Generic `Repository` interface with `InMemoryRepository` implementation | Missing for assignment completion: no schema, JDBC repository, or SQL persistence in this app |
+
+The relevant Java comments explain which brief point each model or service supports and where the prototype stops. The facilitator's organization credit limit remains as an extra rule for organizations; individuals can also use deferred sales as stated in the assignment.
+
+The assignment PDF is the requirement source. `AutoXpress_Database_and_Java_Design_Examples.pdf` is a worked design reference, not a checklist to copy unchanged. The English presentation and deep-guide PDFs describe a separate project and are not requirements for this app. This project intentionally omits the course exercise TODOs and generated `target/` files.
 
 ## Next: MySQL database
 

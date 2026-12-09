@@ -16,7 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DAY 5 - digitising the "4quire black book" of imported tire batches.
+ * Standalone CSV learning example for imported tire rows. It is not wired into the
+ * console app or a database, and its CSV has no unit-cost or batch-resale-price fields;
+ * therefore it does not yet satisfy persistent import-batch tracking in the brief.
  *
  * Each batch arrives as a CSV file:
  *   sku,brand,size,condition,unit_price,quantity

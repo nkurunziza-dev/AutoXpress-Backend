@@ -5,7 +5,11 @@ import ug.autoxpress.model.Product;
 
 import java.util.List;
 
-/** Business operations for looking up products and receiving stock. */
+/**
+ * Supports the assignment's product stock book: list, look up, and receive products.
+ * Receiving updates aggregate on-hand quantity only; it does not create an import-batch
+ * record or capture the batch unit cost and resale price.
+ */
 public class CatalogService {
     private final Repository<Product, String> products;
 

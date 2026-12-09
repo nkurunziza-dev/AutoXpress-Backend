@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
- * DAY 3 - an abstract class: the common parent of everything AutoXpress sells.
+ * Assignment mapping: common product fields for imported tires and spare parts.
+ * This phase stores resale price and aggregate stock; it does not yet store import
+ * batches or purchase cost, per-batch remaining quantity, or tire vehicle-fit data.
  *
  * Encapsulation: fields are private; other classes change stock only through
  * methods that protect the rules (no negative stock, positive quantities).
