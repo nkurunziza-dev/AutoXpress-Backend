@@ -2,6 +2,8 @@ package ug.autoxpress.payment;
 
 import java.math.BigDecimal;
 import java.util.List;
+import ug.autoxpress.model.Sale;
+import ug.autoxpress.model.SaleLine;
 
 /**
  * DAY 3 - polymorphism in action.
@@ -9,6 +11,40 @@ import java.util.List;
  * the REAL type of the object (dynamic dispatch).
  */
 public class ReceiptPrinter {
+
+    /** Prints the just-saved sale as a cashier-friendly receipt in the console. */
+    public static void print(Sale sale) {
+        String border = "=".repeat(64);
+        System.out.println();
+        System.out.println(border);
+        System.out.println("                      AUTOXPRESS UGANDA");
+        System.out.println("                         SALE RECEIPT");
+        System.out.println(border);
+        System.out.printf("Receipt: #%d%nDate:    %s%nCustomer: %s (%s)%n",
+                sale.id(), sale.getDate(), sale.getCustomer().displayName(), sale.getCustomer().id());
+        System.out.println("-".repeat(64));
+        System.out.printf("%-34s %5s %12s %14s%n", "ITEM", "QTY", "UNIT (UGX)", "LINE (UGX)");
+        System.out.println("-".repeat(64));
+        for (SaleLine item : sale.getLines()) {
+            System.out.printf("%-34.34s %5d %12s %14s%n",
+                    item.product().getName(), item.quantity(), item.unitPrice().toPlainString(),
+                    item.lineTotal().toPlainString());
+            System.out.printf("  SKU: %s%n", item.product().getSku());
+        }
+        System.out.println("-".repeat(64));
+        System.out.printf("Payment:       %s%n", sale.getPaymentType());
+        if (sale.getDueDate() != null) {
+            System.out.printf("Due date:      %s%n", sale.getDueDate());
+        }
+        System.out.printf("TOTAL:         UGX %s%n", sale.total().toPlainString());
+        System.out.printf("PAID:          UGX %s%n", sale.getAmountPaid().toPlainString());
+        System.out.printf("BALANCE:       UGX %s%n", sale.balance().toPlainString());
+        System.out.println(border);
+        System.out.printf("Sale #%d saved. Total UGX %s; paid UGX %s; balance UGX %s.%n",
+                sale.id(), sale.total().toPlainString(), sale.getAmountPaid().toPlainString(),
+                sale.balance().toPlainString());
+        System.out.println(border);
+    }
 
     /** Pattern matching for switch (Java 21). No default needed: Payment is sealed. */
     static String paymentNote(Payment p) {

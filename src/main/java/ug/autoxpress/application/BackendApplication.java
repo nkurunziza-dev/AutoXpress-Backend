@@ -6,6 +6,7 @@ import ug.autoxpress.model.*;
 import ug.autoxpress.payment.CashPayment;
 import ug.autoxpress.payment.DeferredPayment;
 import ug.autoxpress.payment.Payment;
+import ug.autoxpress.payment.ReceiptPrinter;
 import ug.autoxpress.reports.SalesReport;
 import ug.autoxpress.service.CatalogService;
 import ug.autoxpress.service.ClinicService;
@@ -23,6 +24,8 @@ import java.util.Scanner;
 /** Small runnable console interface for the AutoXpress business backend. */
 public final class BackendApplication {
     private final Scanner input = new Scanner(System.in);
+    // These repositories back the stock, customer, sales, and clinic workflows for
+    // this runnable phase. They are in-memory; SQL persistence remains outstanding.
     private final Repository<Product, String> products = new InMemoryRepository<>();
     private final Repository<Customer, String> customers = new InMemoryRepository<>();
     private final Repository<Sale, Long> sales = new InMemoryRepository<>();
@@ -115,9 +118,7 @@ public final class BackendApplication {
         }
 
         Sale sale = saleService.sell(customer, items, payment);
-        System.out.printf("Sale #%d saved. Total UGX %s; paid UGX %s; balance UGX %s.%n",
-                sale.id(), sale.total().toPlainString(), sale.getAmountPaid().toPlainString(),
-                sale.balance().toPlainString());
+        ReceiptPrinter.print(sale);
     }
 
     private Customer chooseCustomer() {
