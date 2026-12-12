@@ -29,4 +29,15 @@ public class StockBatchRepository {
                 rs.getBigDecimal("resale_price"),
                 rs.getInt("qty_remaining")));
     }
+
+    public int receiveBatch(ReceiveBatchRequest r) {
+        String sql = """
+                INSERT INTO stock_batch
+                    (sku, import_date, origin_country, qty_received, qty_remaining,
+                    unit_cost, resale_price)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """;
+        return jdbc.update(sql, r.sku(), r.importDate(), r.originCountry(),
+                r.quantity(), r.unitCost(), r.resalePrice());
+    }
 }
