@@ -2,5 +2,7 @@ target/
 .idea/
 *.iml
 MYSQL_DATABASE_GUIDE.md
-AutoXpress_Database_and_Java_Design_Examples.pdf
 output/pdf/
+output/notes/
+.env
+.env.local
