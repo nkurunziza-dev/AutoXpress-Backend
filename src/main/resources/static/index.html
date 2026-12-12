@@ -30,8 +30,9 @@
 <body>
 <header>
     <h1>AutoXpress operations</h1>
-    <p>Temporary Spring Boot interface connected to your MySQL database.</p>
+    <p>Temporary Spring Boot interface connected to MySQL database.</p>
 </header>
+
 <nav>
     <a href="#inventory">Inventory</a><a href="#sales">Sales and payments</a><a href="#clinic">Tire clinic</a>
 </nav>
@@ -48,8 +49,19 @@
         <label>Resale price (UGX)<input name="resalePrice" type="number" min="0" step="0.01" required></label>
         <button type="submit">Receive stock batch</button>
     </form>
-    <table><thead><tr><th>SKU</th><th>Product</th><th>Batch</th><th>Price (UGX)</th><th>Remaining</th></tr></thead>
-        <tbody id="stockRows"></tbody></table>
+
+    <table>
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Batch</th>
+                <th>Price (UGX)</th>
+                <th>Remaining</th>
+            </tr>
+        </thead>
+        <tbody id="stockRows"></tbody>
+    </table>
 </section>
 
 <section id="sales">
@@ -64,9 +76,23 @@
         <button id="addSaleLine" type="button" class="secondary">Add another batch</button>
         <button type="submit">Save sale</button>
     </form>
+
     <h3>Sales and outstanding balances</h3>
-    <table><thead><tr><th>#</th><th>Customer</th><th>Date</th><th>Type</th><th>Total</th><th>Paid</th><th>Balance</th><th></th></tr></thead>
-        <tbody id="salesRows"></tbody></table>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="salesRows"></tbody>
+    </table>
 </section>
 
 <section id="clinic">
@@ -80,8 +106,21 @@
         <button id="clinicSubmit" type="submit">Save clinic job</button>
         <button id="cancelClinicEdit" type="button" class="secondary" hidden>Cancel edit</button>
     </form>
-    <table><thead><tr><th>#</th><th>Vehicle</th><th>Service</th><th>Tires</th><th>Date</th><th>Fee (UGX)</th><th>Actions</th></tr></thead>
-        <tbody id="clinicRows"></tbody></table>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Vehicle</th>
+                <th>Service</th>
+                <th>Tires</th>
+                <th>Date</th>
+                <th>Fee (UGX)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="clinicRows"></tbody>
+    </table>
 </section>
 
 <script>
