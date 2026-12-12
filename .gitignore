@@ -6,3 +6,4 @@ output/pdf/
 output/notes/
 .env
 .env.local
+tmp/
