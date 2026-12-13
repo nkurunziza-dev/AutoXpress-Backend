@@ -40,4 +40,9 @@ public class StockBatchRepository {
         return jdbc.update(sql, r.sku(), r.importDate(), r.originCountry(),
                 r.quantity(), r.unitCost(), r.resalePrice());
     }
+
+    public boolean productExists(String sku) {
+        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM product WHERE sku = ?", Integer.class, sku);
+        return count != null && count > 0;
+    }
 }

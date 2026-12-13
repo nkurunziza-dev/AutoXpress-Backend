@@ -14,6 +14,8 @@
         section { background: white; margin: 16px 0; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px #17203312; }
         h2 { margin-top: 0; color: #142b52; }
         form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 14px 0; }
+        details { margin: 12px 0; padding: 12px; background: #f7f9fc; border-radius: 8px; }
+        summary { cursor: pointer; color: #174a86; font-weight: bold; }
         label { display: grid; gap: 5px; font-size: .9rem; }
         input, select, button { font: inherit; padding: 9px 10px; border: 1px solid #bdc8d8; border-radius: 6px; }
         button { background: #174a86; color: white; border: 0; cursor: pointer; }
@@ -40,8 +42,23 @@
 
 <section id="inventory">
     <h2>Available stock by batch</h2>
+    <details>
+        <summary>Product not listed? Add a product first</summary>
+        <form id="productForm">
+            <label>SKU<input name="sku" required maxlength="30" placeholder="TYR-0002"></label>
+            <label>Type<select name="productType"><option value="TIRE">Tire</option><option value="SPARE_PART">Spare part</option></select></label>
+            <label>Product name<input name="name" required maxlength="120"></label>
+            <label>Brand<input name="brand" maxlength="80"></label>
+            <label>Tire size<input name="tireSize" maxlength="32" placeholder="205/65R15"></label>
+            <label>Tire condition<select name="tireCondition"><option value="">Not applicable</option><option value="NEW">New</option><option value="USED">Used</option></select></label>
+            <label>Vehicle fit<input name="vehicleFit" maxlength="80"></label>
+            <label>Part number<input name="partNumber" maxlength="60"></label>
+            <label>Compatible make<input name="compatibleMake" maxlength="80"></label>
+            <button type="submit">Add product</button>
+        </form>
+    </details>
     <form id="batchForm">
-        <label>Product SKU<input name="sku" required maxlength="30" placeholder="TYR-0001"></label>
+        <label>Product SKU<select name="sku" id="productSelect" required></select></label>
         <label>Import date<input name="importDate" type="date" required></label>
         <label>Origin country<input name="originCountry" maxlength="80"></label>
         <label>Quantity<input name="quantity" type="number" min="1" required></label>
@@ -67,8 +84,20 @@
 <section id="sales">
     <h2>Record a sale</h2>
     <p class="hint">Prices come from the selected stock batch. Cash sales are paid in full; deferred sales can include an initial payment.</p>
+    <details>
+        <summary>Customer not listed? Add a customer first</summary>
+        <form id="customerForm">
+            <label>Customer ID<input name="customerId" required maxlength="20" placeholder="C-003"></label>
+            <label>Type<select name="customerType"><option value="INDIVIDUAL">Individual</option><option value="ORGANIZATION">Organization</option></select></label>
+            <label>Name<input name="displayName" required maxlength="120"></label>
+            <label>Phone<input name="phone" maxlength="20"></label>
+            <label>TIN<input name="tin" maxlength="20"></label>
+            <label>Credit limit (UGX)<input name="creditLimit" type="number" min="0" step="0.01" value="0"></label>
+            <button type="submit">Add customer</button>
+        </form>
+    </details>
     <form id="saleForm">
-        <label>Customer ID<input name="customerId" required placeholder="C-001"></label>
+        <label>Customer<select name="customerId" id="customerSelect" required></select></label>
         <label>Payment type<select name="paymentType"><option value="CASH">Cash</option><option value="DEFERRED">Deferred</option></select></label>
         <label id="dueDateField" hidden>Due date<input name="dueDate" type="date"></label>
         <label id="initialPaymentField" hidden>Initial payment (UGX)<input name="initialPayment" type="number" min="0" step="0.01" value="0"></label>
@@ -126,6 +155,7 @@
 <script>
     const notice = document.querySelector("#notice");
     let stock = [];
+    let products = [];
     let clinicJobs = [];
     let editingJobId = null;
 
@@ -145,6 +175,32 @@
         notice.classList.toggle("error", isError);
         notice.style.display = "block";
         window.setTimeout(() => { notice.style.display = "none"; }, 5000);
+    }
+
+    async function loadProducts() {
+        products = await api("/api/products");
+        const select = document.querySelector("#productSelect"); const previous = select.value; select.replaceChildren();
+        for (const product of products) {
+            const option = document.createElement("option"); option.value = product.sku;
+            option.textContent = `${product.sku} · ${product.name} (${product.productType})`; select.appendChild(option);
+        }
+        if ([...select.options].some(o => o.value === previous)) select.value = previous;
+        if (products.length === 0) {
+            const option = document.createElement("option"); option.value = ""; option.textContent = "Add a product above first"; select.appendChild(option);
+        }
+    }
+
+    async function loadCustomers() {
+        const customers = await api("/api/customers");
+        const select = document.querySelector("#customerSelect"); const previous = select.value; select.replaceChildren();
+        for (const customer of customers) {
+            const option = document.createElement("option"); option.value = customer.customerId;
+            option.textContent = `${customer.customerId} · ${customer.displayName} (${customer.customerType})`; select.appendChild(option);
+        }
+        if ([...select.options].some(o => o.value === previous)) select.value = previous;
+        if (customers.length === 0) {
+            const option = document.createElement("option"); option.value = ""; option.textContent = "Add a customer above first"; select.appendChild(option);
+        }
     }
 
     function addSaleLine() {
@@ -257,6 +313,22 @@
         catch (error) { showNotice(error.message, true); }
     });
 
+    document.querySelector("#productForm").addEventListener("submit", async event => {
+        event.preventDefault(); const f = event.currentTarget;
+        const data = Object.fromEntries(new FormData(f));
+        try { await api("/api/products", { method: "POST", body: JSON.stringify(data) }); f.reset();
+            showNotice("Product created. You can now receive a stock batch for it."); await loadProducts(); }
+        catch (error) { showNotice(error.message, true); }
+    });
+
+    document.querySelector("#customerForm").addEventListener("submit", async event => {
+        event.preventDefault(); const f = event.currentTarget;
+        const data = Object.fromEntries(new FormData(f)); data.creditLimit = Number(data.creditLimit || 0);
+        try { await api("/api/customers", { method: "POST", body: JSON.stringify(data) }); f.reset();
+            showNotice("Customer created. You can now record a sale for them."); await loadCustomers(); }
+        catch (error) { showNotice(error.message, true); }
+    });
+
     document.querySelector("#saleForm").elements.paymentType.addEventListener("change", event => {
         const deferred = event.target.value === "DEFERRED";
         document.querySelector("#dueDateField").hidden = !deferred;
@@ -298,7 +370,8 @@
         catch (error) { showNotice(error.message, true); }
     });
 
-    Promise.all([loadStock(), loadSales(), loadClinic()]).catch(error => showNotice(error.message, true));
+    Promise.all([loadProducts(), loadCustomers(), loadStock(), loadSales(), loadClinic()])
+        .catch(error => showNotice(error.message, true));
 </script>
 </body>
 </html>

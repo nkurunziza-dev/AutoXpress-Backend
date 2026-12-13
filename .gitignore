@@ -4,6 +4,7 @@ target/
 MYSQL_DATABASE_GUIDE.md
 output/pdf/
 output/notes/
+output/FinalAppFlow/
 .env
 .env.local
 tmp/

@@ -27,7 +27,10 @@ public class StockService {
             throw new IllegalArgumentException("Unit cost must be zero or greater.");
         if (request.resalePrice() == null || request.resalePrice().signum() < 0)
             throw new IllegalArgumentException("Resale price must be zero or greater.");
-        batches.receiveBatch(new ReceiveBatchRequest(request.sku().trim(), request.importDate(),
+        String sku = request.sku().trim();
+        if (!batches.productExists(sku))
+            throw new IllegalArgumentException("Product SKU " + sku + " does not exist. Add the product before receiving its stock.");
+        batches.receiveBatch(new ReceiveBatchRequest(sku, request.importDate(),
                 request.originCountry(), request.quantity(), request.unitCost(), request.resalePrice()));
     }
 }
