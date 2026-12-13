@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AutoXpress | Operations</title>
+    <style>
+        :root { font-family: Arial, sans-serif; color: #172033; background: #f3f6fa; }
+        body { max-width: 1180px; margin: 0 auto; padding: 24px; }
+        header { background: #142b52; color: white; padding: 22px 26px; border-radius: 12px; }
+        header h1 { margin: 0 0 6px; } header p { margin: 0; color: #d8e2f3; }
+        nav { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+        nav a { color: #142b52; background: white; padding: 10px 14px; border-radius: 8px; text-decoration: none; }
+        section { background: white; margin: 16px 0; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px #17203312; }
+        h2 { margin-top: 0; color: #142b52; }
+        form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 14px 0; }
+        details { margin: 12px 0; padding: 12px; background: #f7f9fc; border-radius: 8px; }
+        summary { cursor: pointer; color: #174a86; font-weight: bold; }
+        label { display: grid; gap: 5px; font-size: .9rem; }
+        input, select, button { font: inherit; padding: 9px 10px; border: 1px solid #bdc8d8; border-radius: 6px; }
+        button { background: #174a86; color: white; border: 0; cursor: pointer; }
+        button.secondary { background: #52627a; } button.danger { background: #a62d36; }
+        table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+        th, td { border-bottom: 1px solid #dce3ec; text-align: left; padding: 10px 8px; }
+        th { background: #edf2f8; } .actions { display: flex; gap: 6px; }
+        #notice { position: sticky; top: 8px; padding: 12px; background: #e6f4ea; border-radius: 8px; display: none; }
+        #notice.error { background: #fde8e7; color: #822; } .hint { color: #59677a; font-size: .9rem; }
+        .item-row { display: flex; gap: 8px; align-items: end; margin: 8px 0; }
+        @media (max-width: 700px) { body { padding: 12px; } table { font-size: .84rem; } th, td { padding: 7px 4px; } }
+    </style>
+</head>
+<body>
+<header>
+    <h1>AutoXpress operations</h1>
+    <p>Temporary Spring Boot interface connected to MySQL database.</p>
+</header>
+
+<nav>
+    <a href="#inventory">Inventory</a><a href="#sales">Sales and payments</a><a href="#clinic">Tire clinic</a>
+</nav>
+<div id="notice" role="status"></div>
+
+<section id="inventory">
+    <h2>Available stock by batch</h2>
+    <details>
+        <summary>Product not listed? Add a product first</summary>
+        <form id="productForm">
+            <label>SKU<input name="sku" required maxlength="30" placeholder="TYR-0002"></label>
+            <label>Type<select name="productType"><option value="TIRE">Tire</option><option value="SPARE_PART">Spare part</option></select></label>
+            <label>Product name<input name="name" required maxlength="120"></label>
+            <label>Brand<input name="brand" maxlength="80"></label>
+            <label>Tire size<input name="tireSize" maxlength="32" placeholder="205/65R15"></label>
+            <label>Tire condition<select name="tireCondition"><option value="">Not applicable</option><option value="NEW">New</option><option value="USED">Used</option></select></label>
+            <label>Vehicle fit<input name="vehicleFit" maxlength="80"></label>
+            <label>Part number<input name="partNumber" maxlength="60"></label>
+            <label>Compatible make<input name="compatibleMake" maxlength="80"></label>
+            <button type="submit">Add product</button>
+        </form>
+    </details>
+    <form id="batchForm">
+        <label>Product SKU<select name="sku" id="productSelect" required></select></label>
+        <label>Import date<input name="importDate" type="date" required></label>
+        <label>Origin country<input name="originCountry" maxlength="80"></label>
+        <label>Quantity<input name="quantity" type="number" min="1" required></label>
+        <label>Unit cost (UGX)<input name="unitCost" type="number" min="0" step="0.01" required></label>
+        <label>Resale price (UGX)<input name="resalePrice" type="number" min="0" step="0.01" required></label>
+        <button type="submit">Receive stock batch</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Product</th>
+                <th>Batch</th>
+                <th>Price (UGX)</th>
+                <th>Remaining</th>
+            </tr>
+        </thead>
+        <tbody id="stockRows"></tbody>
+    </table>
+</section>
+
+<section id="sales">
+    <h2>Record a sale</h2>
+    <p class="hint">Prices come from the selected stock batch. Cash sales are paid in full; deferred sales can include an initial payment.</p>
+    <details>
+        <summary>Customer not listed? Add a customer first</summary>
+        <form id="customerForm">
+            <label>Customer ID<input name="customerId" required maxlength="20" placeholder="C-003"></label>
+            <label>Type<select name="customerType"><option value="INDIVIDUAL">Individual</option><option value="ORGANIZATION">Organization</option></select></label>
+            <label>Name<input name="displayName" required maxlength="120"></label>
+            <label>Phone<input name="phone" maxlength="20"></label>
+            <label>TIN<input name="tin" maxlength="20"></label>
+            <label>Credit limit (UGX)<input name="creditLimit" type="number" min="0" step="0.01" value="0"></label>
+            <button type="submit">Add customer</button>
+        </form>
+    </details>
+    <form id="saleForm">
+        <label>Customer<select name="customerId" id="customerSelect" required></select></label>
+        <label>Payment type<select name="paymentType"><option value="CASH">Cash</option><option value="DEFERRED">Deferred</option></select></label>
+        <label id="dueDateField" hidden>Due date<input name="dueDate" type="date"></label>
+        <label id="initialPaymentField" hidden>Initial payment (UGX)<input name="initialPayment" type="number" min="0" step="0.01" value="0"></label>
+        <div id="saleItems"></div>
+        <button id="addSaleLine" type="button" class="secondary">Add another batch</button>
+        <button type="submit">Save sale</button>
+    </form>
+
+    <h3>Sales and outstanding balances</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Balance</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="salesRows"></tbody>
+    </table>
+</section>
+
+<section id="clinic">
+    <h2>Tire clinic jobs</h2>
+    <p class="hint">Save a new job or choose Edit on a row. The fee is calculated from clinic_service.</p>
+    <form id="clinicForm">
+        <label>Vehicle plate<input name="vehiclePlate" required maxlength="15"></label>
+        <label>Service<select name="serviceId" id="serviceSelect" required></select></label>
+        <label>Tire count<input name="tireCount" type="number" min="1" max="6" value="1" required></label>
+        <label>Job date<input name="jobDate" type="date"></label>
+        <button id="clinicSubmit" type="submit">Save clinic job</button>
+        <button id="cancelClinicEdit" type="button" class="secondary" hidden>Cancel edit</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Vehicle</th>
+                <th>Service</th>
+                <th>Tires</th>
+                <th>Date</th>
+                <th>Fee (UGX)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="clinicRows"></tbody>
+    </table>
+</section>
+
+<script>
+    const notice = document.querySelector("#notice");
+    let stock = [];
+    let products = [];
+    let clinicJobs = [];
+    let editingJobId = null;
+
+    async function api(url, options = {}) {
+        const response = await fetch(url, {
+            ...options,
+            headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+        });
+        const text = await response.text();
+        const data = text ? JSON.parse(text) : null;
+        if (!response.ok) throw new Error(data?.error || data?.message || `Request failed (${response.status})`);
+        return data;
+    }
+
+    function showNotice(message, isError = false) {
+        notice.textContent = message;
+        notice.classList.toggle("error", isError);
+        notice.style.display = "block";
+        window.setTimeout(() => { notice.style.display = "none"; }, 5000);
+    }
+
+    async function loadProducts() {
+        products = await api("/api/products");
+        const select = document.querySelector("#productSelect"); const previous = select.value; select.replaceChildren();
+        for (const product of products) {
+            const option = document.createElement("option"); option.value = product.sku;
+            option.textContent = `${product.sku} · ${product.name} (${product.productType})`; select.appendChild(option);
+        }
+        if ([...select.options].some(o => o.value === previous)) select.value = previous;
+        if (products.length === 0) {
+            const option = document.createElement("option"); option.value = ""; option.textContent = "Add a product above first"; select.appendChild(option);
+        }
+    }
+
+    async function loadCustomers() {
+        const customers = await api("/api/customers");
+        const select = document.querySelector("#customerSelect"); const previous = select.value; select.replaceChildren();
+        for (const customer of customers) {
+            const option = document.createElement("option"); option.value = customer.customerId;
+            option.textContent = `${customer.customerId} · ${customer.displayName} (${customer.customerType})`; select.appendChild(option);
+        }
+        if ([...select.options].some(o => o.value === previous)) select.value = previous;
+        if (customers.length === 0) {
+            const option = document.createElement("option"); option.value = ""; option.textContent = "Add a customer above first"; select.appendChild(option);
+        }
+    }
+
+    function addSaleLine() {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        const batchLabel = document.createElement("label");
+        batchLabel.textContent = "Stock batch";
+        const select = document.createElement("select");
+        select.name = "batchId"; select.required = true;
+        const quantityLabel = document.createElement("label");
+        quantityLabel.textContent = "Quantity";
+        const quantity = document.createElement("input");
+        quantity.name = "quantity"; quantity.type = "number"; quantity.min = "1"; quantity.value = "1"; quantity.required = true;
+        for (const b of stock) {
+            const option = document.createElement("option"); option.value = b.batchId;
+            option.textContent = `${b.sku} · ${b.name} · batch ${b.batchId} · UGX ${b.resalePrice} · ${b.quantityRemaining} left`;
+            select.appendChild(option);
+        }
+        batchLabel.appendChild(select); quantityLabel.appendChild(quantity); row.append(batchLabel, quantityLabel);
+        if (document.querySelectorAll("#saleItems .item-row").length > 0) {
+            const remove = document.createElement("button"); remove.type = "button"; remove.className = "danger";
+            remove.textContent = "Remove"; remove.addEventListener("click", () => row.remove()); row.appendChild(remove);
+        }
+        document.querySelector("#saleItems").appendChild(row);
+    }
+
+    async function loadStock() {
+        stock = await api("/api/stock/batches");
+        const body = document.querySelector("#stockRows"); body.replaceChildren();
+        for (const b of stock) {
+            const tr = document.createElement("tr");
+            for (const value of [b.sku, b.name, b.batchId, b.resalePrice, b.quantityRemaining]) {
+                const td = document.createElement("td"); td.textContent = value; tr.appendChild(td);
+            }
+            body.appendChild(tr);
+        }
+        if (document.querySelectorAll("#saleItems .item-row").length === 0) addSaleLine();
+        else document.querySelectorAll("#saleItems select[name=batchId]").forEach(select => {
+            const selected = select.value; select.replaceChildren();
+            for (const b of stock) { const o = document.createElement("option"); o.value = b.batchId; o.textContent = `${b.sku} · ${b.name} · batch ${b.batchId} · UGX ${b.resalePrice} · ${b.quantityRemaining} left`; select.appendChild(o); }
+            if ([...select.options].some(o => o.value === selected)) select.value = selected;
+        });
+    }
+
+    async function loadSales() {
+        const sales = await api("/api/sales");
+        const body = document.querySelector("#salesRows"); body.replaceChildren();
+        for (const sale of sales) {
+            const tr = document.createElement("tr");
+            for (const value of [sale.saleId, `${sale.customerId} · ${sale.customerName}`, sale.saleDate,
+                sale.paymentType, sale.total, sale.paid, sale.balance]) {
+                const td = document.createElement("td"); td.textContent = value ?? "—"; tr.appendChild(td);
+            }
+            const action = document.createElement("td");
+            if (Number(sale.balance) > 0) {
+                const pay = document.createElement("button"); pay.textContent = "Add payment";
+                pay.addEventListener("click", async () => {
+                    const answer = window.prompt(`Balance: UGX ${sale.balance}. Enter payment amount:`);
+                    if (answer === null) return;
+                    try { await api(`/api/sales/${sale.saleId}/payments`, { method: "POST", body: JSON.stringify({ amount: Number(answer) }) });
+                        showNotice("Payment recorded."); await loadSales(); }
+                    catch (error) { showNotice(error.message, true); }
+                }); action.appendChild(pay);
+            }
+            tr.appendChild(action); body.appendChild(tr);
+        }
+    }
+
+    async function loadClinic() {
+        const [services, jobs] = await Promise.all([api("/api/clinic/jobs/services"), api("/api/clinic/jobs")]);
+        const select = document.querySelector("#serviceSelect"); const previous = select.value; select.replaceChildren();
+        for (const service of services) {
+            const option = document.createElement("option"); option.value = service.serviceId;
+            option.textContent = `${service.name} · UGX ${service.standardFee}${service.chargedPerTire ? " per tire" : " per vehicle"}`;
+            select.appendChild(option);
+        }
+        if ([...select.options].some(o => o.value === previous)) select.value = previous;
+        clinicJobs = jobs;
+        const body = document.querySelector("#clinicRows"); body.replaceChildren();
+        for (const job of jobs) {
+            const tr = document.createElement("tr");
+            for (const value of [job.jobId, job.vehiclePlate, job.serviceName, job.tireCount, job.jobDate, job.feeCharged]) {
+                const td = document.createElement("td"); td.textContent = value; tr.appendChild(td);
+            }
+            const actions = document.createElement("td"); actions.className = "actions";
+            const edit = document.createElement("button"); edit.textContent = "Edit";
+            edit.addEventListener("click", () => {
+                const form = document.querySelector("#clinicForm"); editingJobId = job.jobId;
+                form.elements.vehiclePlate.value = job.vehiclePlate; form.elements.serviceId.value = job.serviceId;
+                form.elements.tireCount.value = job.tireCount; form.elements.jobDate.value = job.jobDate;
+                document.querySelector("#clinicSubmit").textContent = "Update clinic job";
+                document.querySelector("#cancelClinicEdit").hidden = false; form.scrollIntoView({ behavior: "smooth" });
+            });
+            const del = document.createElement("button"); del.textContent = "Delete"; del.className = "danger";
+            del.addEventListener("click", async () => {
+                if (!window.confirm(`Delete clinic job ${job.jobId}?`)) return;
+                try { await api(`/api/clinic/jobs/${job.jobId}`, { method: "DELETE" }); showNotice("Clinic job deleted."); await loadClinic(); }
+                catch (error) { showNotice(error.message, true); }
+            });
+            actions.append(edit, del); tr.appendChild(actions); body.appendChild(tr);
+        }
+    }
+
+    document.querySelector("#batchForm").addEventListener("submit", async event => {
+        event.preventDefault(); const f = event.currentTarget;
+        const data = Object.fromEntries(new FormData(f)); data.quantity = Number(data.quantity);
+        data.unitCost = Number(data.unitCost); data.resalePrice = Number(data.resalePrice);
+        try { await api("/api/stock/batches", { method: "POST", body: JSON.stringify(data) }); f.reset();
+            showNotice("Stock batch received."); await loadStock(); }
+        catch (error) { showNotice(error.message, true); }
+    });
+
+    document.querySelector("#productForm").addEventListener("submit", async event => {
+        event.preventDefault(); const f = event.currentTarget;
+        const data = Object.fromEntries(new FormData(f));
+        try { await api("/api/products", { method: "POST", body: JSON.stringify(data) }); f.reset();
+            showNotice("Product created. You can now receive a stock batch for it."); await loadProducts(); }
+        catch (error) { showNotice(error.message, true); }
+    });
+
+    document.querySelector("#customerForm").addEventListener("submit", async event => {
+        event.preventDefault(); const f = event.currentTarget;
+        const data = Object.fromEntries(new FormData(f)); data.creditLimit = Number(data.creditLimit || 0);
+        try { await api("/api/customers", { method: "POST", body: JSON.stringify(data) }); f.reset();
+            showNotice("Customer created. You can now record a sale for them."); await loadCustomers(); }
+        catch (error) { showNotice(error.message, true); }
+    });
+
+    document.querySelector("#saleForm").elements.paymentType.addEventListener("change", event => {
+        const deferred = event.target.value === "DEFERRED";
+        document.querySelector("#dueDateField").hidden = !deferred;
+        document.querySelector("#dueDateField input").required = deferred;
+        document.querySelector("#initialPaymentField").hidden = !deferred;
+    });
+    document.querySelector("#addSaleLine").addEventListener("click", addSaleLine);
+    document.querySelector("#saleForm").addEventListener("submit", async event => {
+        event.preventDefault(); const f = event.currentTarget;
+        const items = [...document.querySelectorAll("#saleItems .item-row")].map(row => ({
+            batchId: Number(row.querySelector("select").value), quantity: Number(row.querySelector("input").value)
+        }));
+        const paymentType = f.elements.paymentType.value;
+        const request = { customerId: f.elements.customerId.value, paymentType,
+            dueDate: f.elements.dueDate.value || null,
+            initialPayment: paymentType === "DEFERRED" ? Number(f.elements.initialPayment.value || 0) : null,
+            items };
+        try { const saved = await api("/api/sales", { method: "POST", body: JSON.stringify(request) });
+            showNotice(`Sale #${saved.saleId} saved. Total UGX ${saved.total}; paid UGX ${saved.paid}; balance UGX ${saved.balance}.`);
+            f.reset(); document.querySelector("#dueDateField").hidden = true; document.querySelector("#initialPaymentField").hidden = true;
+            document.querySelector("#saleItems").replaceChildren(); await Promise.all([loadStock(), loadSales()]); }
+        catch (error) { showNotice(error.message, true); }
+    });
+
+    function resetClinicForm() {
+        editingJobId = null; document.querySelector("#clinicForm").reset();
+        document.querySelector("#clinicSubmit").textContent = "Save clinic job";
+        document.querySelector("#cancelClinicEdit").hidden = true;
+    }
+    document.querySelector("#cancelClinicEdit").addEventListener("click", resetClinicForm);
+    document.querySelector("#clinicForm").addEventListener("submit", async event => {
+        event.preventDefault(); const f = event.currentTarget;
+        const request = { vehiclePlate: f.elements.vehiclePlate.value, serviceId: Number(f.elements.serviceId.value),
+            tireCount: Number(f.elements.tireCount.value), jobDate: f.elements.jobDate.value || null };
+        const wasEditing = editingJobId !== null;
+        try { await api(wasEditing ? `/api/clinic/jobs/${editingJobId}` : "/api/clinic/jobs", {
+            method: wasEditing ? "PUT" : "POST", body: JSON.stringify(request)
+        }); resetClinicForm(); showNotice(wasEditing ? "Clinic job updated." : "Clinic job saved."); await loadClinic(); }
+        catch (error) { showNotice(error.message, true); }
+    });
+
+    Promise.all([loadProducts(), loadCustomers(), loadStock(), loadSales(), loadClinic()])
+        .catch(error => showNotice(error.message, true));
+</script>
+</body>
+</html>

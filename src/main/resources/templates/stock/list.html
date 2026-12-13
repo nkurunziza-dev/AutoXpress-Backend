@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="">
+    <head>
+        <meta charset="UTF-8" />
+        <title>
+            AutoXpress Stock
+        </title>
+    </head>
+
+    <body>
+        <h1>Available stock by batch</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th>Batch</th>
+                    <th>Resale price</th>
+                    <th>Remaining</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="batch : ${batches}">
+                    <td th:text="${batch.sku}"></td>
+                    <td th:text="${batch.name}"></td>
+                    <td th:text="${batch.batchId}"></td>
+                    <td th:text="${batch.resalePrice}"></td>
+                    <td th:text="${batch.quantityRemaining}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </body>
+</html>

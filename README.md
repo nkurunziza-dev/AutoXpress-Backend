@@ -42,7 +42,7 @@ The brief asks for Java interfaces and a relational SQL database to digitize the
 
 The relevant Java comments explain which brief point each model or service supports and where the prototype stops. The facilitator's organization credit limit remains as an extra rule for organizations; individuals can also use deferred sales as stated in the assignment.
 
-The assignment PDF is the requirement source. `AutoXpress_Database_and_Java_Design_Examples.pdf` is a worked design reference, not a checklist to copy unchanged. The English presentation and deep-guide PDFs describe a separate project and are not requirements for this app. This project intentionally omits the course exercise TODOs and generated `target/` files.
+The assignment PDF is the requirement source. `output/pdf/AutoXpress_Database_and_Java_Design_Examples.pdf` is a worked design reference, not a checklist to copy unchanged. The English presentation and deep-guide PDFs describe a separate project and are not requirements for this app. This project intentionally omits the course exercise TODOs and generated `target/` files.
 
 ## Next: MySQL database
 
