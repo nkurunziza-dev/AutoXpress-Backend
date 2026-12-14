@@ -1,4 +1,4 @@
-<!-- DAY 5 - Logback configuration: where log lines go and how they look. -->
+<!-- Sends application logs to the console and target/autoxpress.log. -->
 <configuration>
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
@@ -13,10 +13,10 @@
         </encoder>
     </appender>
 
-    <!-- Our own code: show DEBUG and above. Change to INFO in production. -->
+    <!-- Show debug messages from this application. -->
     <logger name="ug.autoxpress" level="DEBUG"/>
 
-    <!-- Everything else (libraries): INFO and above only. -->
+    <!-- Keep library output at info level. -->
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="FILE"/>

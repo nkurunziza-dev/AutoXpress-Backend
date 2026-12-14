@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 
-/** Coordinates the multiple SQL writes that must succeed or fail as one sale. */
+/** Saves each sale and its stock/payment changes in one transaction. */
 @Service
 public class DatabaseSaleService {
     private final SaleRepository sales;
@@ -49,7 +49,7 @@ public class DatabaseSaleService {
             throw new IllegalArgumentException("Customer was not found: " + request.customerId());
         }
 
-        // Lock in a stable order to reduce deadlocks if two sales use several batches.
+        // Lock batches in a consistent order to reduce deadlocks.
         Map<Long, SaleRepository.LockedBatch> locked = new LinkedHashMap<>();
         for (Long batchId : new TreeSet<>(quantityByBatch.keySet())) {
             SaleRepository.LockedBatch batch;
@@ -75,7 +75,7 @@ public class DatabaseSaleService {
         if (type.equals("CASH") && request.initialPayment() != null && request.initialPayment().compareTo(total) != 0)
             throw new IllegalArgumentException("A cash sale must be paid in full.");
 
-        // Preserve the console app's organization credit limit rule.
+        // Apply the configured credit limit to organization customers.
         if (type.equals("DEFERRED") && "ORGANIZATION".equals(customer.customerType())) {
             BigDecimal debt = sales.findCustomerDebt(request.customerId().trim());
             if (debt.add(total.subtract(paidNow)).compareTo(customer.creditLimit()) > 0)
